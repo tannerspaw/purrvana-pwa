@@ -1,6 +1,6 @@
 // Bump this version for changes to the shell. Characters refresh independently.
 const prefix='purrvana:'+self.registration.scope+':'
-const version=prefix+'2'
+const version=prefix+'3'
 const url=path=>new URL(path,self.registration.scope).href
 const shell=['index.html','manifest.webmanifest','mobile.css','icon-192.png','icon-512.png',
  'apple.png','sky.png','three.js','scene.js','tracks.js','audio.js','youtube.js',

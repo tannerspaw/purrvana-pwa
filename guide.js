@@ -11,6 +11,11 @@ let [a,b,c]=values()
 el('summary').textContent=i===3&&!inputs.every(n=>n.validity.valid)?'Use whole seconds up to 120.':a+'s in  ·  '+(b?b+'s hold  ·  ':'')+c+'s out'
 }
 buttons.forEach((b,i)=>b.onclick=()=>choose(i));inputs.forEach(n=>n.oninput=()=>choose(3));choose(0)
+const countUp=el('countUp'),countKey='purrvana.breathe.countUp'
+try{countUp.checked=localStorage.getItem(countKey)!=='false'}catch{}
+countUp.onchange=()=>{
+ try{localStorage.setItem(countKey,String(countUp.checked))}catch{}
+}
 function view(which){
 dirty=true
 form.hidden=which!==1
@@ -106,7 +111,8 @@ let {kind,len}=stage,f=position/len
 level=kind===1?1:.5+(kind===0?-.5:.5)*Math.cos(Math.PI*f)
 let label=['Inhale','Hold','Exhale'][kind]
 if(label!==previous){el('direction').textContent=label;previous=label}
-let number=String(Math.ceil(len-position));if(el('seconds').textContent!==number)el('seconds').textContent=number
+const number=String(countUp.checked?Math.floor(position)+1:Math.ceil(len-position))
+if(el('seconds').textContent!==number)el('seconds').textContent=number
 // Keep the flower open during a hold. Session time stops when paused.
 const angle=reducedMotion.matches?0:(elapsed*3)%360
 flower.setAttribute('transform','rotate('+angle+') scale('+(.61+.41*level)+')')
