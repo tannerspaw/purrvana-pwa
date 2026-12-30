@@ -75,7 +75,7 @@ select{font-size:14px;font-weight:450;text-overflow:ellipsis}
 /* Dark theme */
 :root{color-scheme:dark;--ink:#edf5ef;--plum:#97e5b5;--soft:#32443d;--paper:#18211e;--on-green:#073820}
 body{background:#121916}
-canvas{filter:brightness(.68) saturate(.82)}
+canvas{filter:brightness(.78) saturate(.90)}
 header{color:white;text-shadow:0 1px 8px #0009}
 nav{background:#131d19;color:#c3d0c8}
 nav button[aria-pressed=true]{color:var(--plum)}
