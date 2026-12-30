@@ -1,0 +1,11 @@
+{
+  "name":"Purrvana",
+  "short_name":"Purrvana",
+  "description":"Guided breathing with Tanner and friends at sunset.",
+  "id":"./", "scope":"./", "start_url":"./",
+  "display":"standalone", "background_color":"#6979aa", "theme_color":"#24342d",
+  "icons":[
+    {"src":"icon-192.png","sizes":"192x192","type":"image/png"},
+    {"src":"icon-512.png","sizes":"512x512","type":"image/png"}
+  ]
+}

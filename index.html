@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#24342d">
+<title>Purrvana</title>
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" href="./icon-192.png">
+<link rel="apple-touch-icon" href="./apple.png">
+<link rel="stylesheet" href="./mobile.css">
+</head><body>
+<style>
+#dawn{position:fixed;inset:0;z-index:9999;display:grid;place-content:center;text-align:center;color:#fff4db;background:radial-gradient(ellipse at 50% 56%,#ffdbab,transparent 58%),linear-gradient(#6979aa,#ebb0b5 45%,#ffc594 64%,#98718f);transition:opacity .85s ease;overflow:hidden}
+#dawn svg{position:absolute;inset:0;width:100%;height:100%}
+#dawnSun{position:absolute;left:50%;top:54%;width:min(17vw,17vh);aspect-ratio:1;border-radius:50%;background:#fffadc;box-shadow:0 0 42px 15px #fff3bbad,0 0 110px 50px #ffcf8780;animation:sunrise 4.8s ease-in-out infinite alternate}
+#dawnText{position:absolute;left:0;right:0;top:69%;font:clamp(28px,5vmin,50px) Georgia,serif;letter-spacing:.02em}
+#dawnText small{display:block;font:500 10px system-ui;letter-spacing:.36em;margin-top:16px;animation:bloom 1.65s ease-in-out infinite alternate}
+@keyframes sunrise{from{transform:translate(-50%,-34%)}to{transform:translate(-50%,-94%)}}
+@keyframes bloom{from{opacity:.55}to{opacity:1}}
+@media(prefers-reduced-motion:reduce){#dawnSun,#dawnText small{animation:none}#dawnSun{transform:translate(-50%,-72%)}#dawn{transition:none}}
+</style>
+<div id="dawn" role="status">
+<div id="dawnSun"></div>
+<svg viewBox="0 0 1200 800" preserveAspectRatio="none" aria-hidden="true">
+<defs><linearGradient id="ridge" x2="0" y2="1"><stop stop-color="#655881"/><stop offset="1" stop-color="#282641"/></linearGradient></defs>
+<path fill="#b1839a" opacity=".58" d="M0 274L99 329 171 268 212 315 254 310 370 409 423 391 510 436 561 432 615 450 770 383 804 391 935 256 966 294 995 284 1060 357 1200 253V800H0Z"/>
+<path fill="#896789" opacity=".72" d="M0 356L136 302 233 387 275 377 389 429 533 451 623 471 731 436 818 420 937 344 1010 365 1200 293V800H0Z"/>
+<path fill="url(#ridge)" d="M0 379L98 402 161 399 276 446 321 443 409 476 545 489 663 477 738 489 909 441 966 446 1119 375 1200 372V800H0Z"/>
+</svg><div id="dawnText">Purrvana<small>LOADING</small></div></div>
+<script>const dawnStart=performance.now()</script>
+<header>Purrvana</header>
+<nav aria-label="Scene controls">
+<button id="home" aria-pressed="true"><i data-icon="home"></i>Home</button>
+<button id="near" aria-pressed="false"><i data-icon="zoom"></i>Close up</button>
+<button id="play"><i data-icon="pause"></i><span>Pause</span></button>
+<button id="sound" aria-controls="playerBox" aria-expanded="false" aria-haspopup="dialog"><i data-icon="music"></i>Music</button>
+</nav>
+<div id="shade" aria-hidden="true"></div>
+<section id="dock" hidden aria-label="YouTube">
+  <div class="videoBar">
+    <div id="grip" title="Drag to move"><span></span></div>
+    <button id="ytToggle" type="button" aria-label="Play YouTube" disabled data-icon="play"></button>
+    <strong id="videoHeading">YouTube</strong>
+    <button id="ytMute" type="button" aria-label="Mute YouTube"></button>
+    <input type="range" id="ytVolume" min="0" max="100" value="25" aria-label="YouTube volume">
+    <output id="ytPercent" for="ytVolume"></output>
+    <button id="minimizeVideo" type="button" aria-label="Minimize video" data-icon="minimize"></button>
+    <button id="expandVideo" aria-label="Open music controls" data-icon="expand"></button>
+    <button id="stopVideo" aria-label="Stop and close video" data-icon="close"></button>
+  </div>
+</section>
+<div hidden id="ytWarning" role="status"></div>
+<dialog id="playerBox" aria-label="Music">
+<div class="sheetHandle" aria-hidden="true"></div>
+<div class="flex"><h2>Music</h2><button id="collapseMusic" class="cross" aria-label="Close music" onclick="playerBox.close()" data-icon="close"></button></div>
+<div id="musicControls">
+<div class="track"><i data-icon="music"></i><div><strong id="nowTitle"></strong><div id="byline"></div></div></div>
+<div id="videoIssue" class="flex" hidden>
+ <span id="videoReason" role="status"></span><button type="button" id="retryVideo">Retry</button>
+</div>
+<div id="localTimeline">
+<input aria-label="Seek" id="seekTrack" type="range" min="0" max="1" step=".1" value="0">
+<div class="flex times"><output id="elapsed">0:00</output><output id="total">0:00</output></div>
+</div>
+<div id="ytTimeline" hidden>
+  <input id="ytSeek" type="range" aria-label="Seek YouTube video" min="0" max="1" step="0.1" value="0" disabled>
+  <div class="flex times"><span id="ytElapsed">0:00</span><span id="ytDuration">–:––</span></div>
+</div>
+<div class="transport">
+<button id="prevSong" aria-label="Previous track" data-icon="prev"></button>
+<button id="toggleMusic"></button>
+<button id="ytTransport" type="button" aria-label="Play YouTube" hidden disabled data-icon="play"></button>
+<button id="nextSong" aria-label="Next track" data-icon="next"></button>
+</div>
+<label class="volume" id="ytLevelRow" hidden>Volume</label>
+<label class="volume">Volume<input id="musicLevel" type="range" min="0" max="100" value="25"><output>25%</output></label>
+<div class="library"><label for="trackChoice">Your tracks</label>
+<div class="flex"><select id="trackChoice"></select>
+<button id="findTrack" aria-label="Search library" aria-controls="librarySearch" aria-expanded="false" data-icon="search"></button></div></div>
+<div class="flex savedRow" hidden id="savedRow">
+ <span id="saveState"></span><button id="removeTrack">Remove</button>
+</div>
+<div id="libraryNotice" role="status"></div>
+<div class="flex imports">
+<button onclick="linkForm.hidden=!linkForm.hidden;if(!linkForm.hidden)videoUrl.focus()"><i data-icon="link"></i>YouTube</button>
+</div>
+<form hidden id="linkForm" class="flex"><input id="videoUrl" aria-label="YouTube link" type="url" placeholder="Paste YouTube link" required><button>Add</button></form>
+<div id="audioNotice" role="status"></div>
+</div>
+<section id="librarySearch" aria-label="Search library" hidden>
+ <div class="flex searchBar">
+  <button id="backToMusic" aria-label="Back to player" data-icon="back"></button>
+  <input id="trackQuery" type="search" aria-label="Search library" placeholder="Title or artist" autocomplete="off" enterkeyhint="search">
+ </div>
+ <div id="resultCount" role="status"></div>
+ <div id="trackResults"></div>
+</section>
+</dialog>
+<!-- Breathing bells: Meditation bell melody — Brukowskij -->
+<button id="preferencesButton" aria-label="Settings" aria-haspopup="dialog" aria-expanded="false" aria-controls="preferences"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M10 2h4l.6 2.7 2.1 1.2 2.6-.8 2 3.6-2 1.9v2.8l2 1.9-2 3.6-2.6-.8-2.1 1.2L14 22h-4l-.6-2.7-2.1-1.2-2.6.8-2-3.6 2-1.9v-2.8l-2-1.9 2-3.6 2.6.8 2.1-1.2z"/><circle cx="12" cy="12" r="3.5"/></svg></button>
+<dialog id="preferences" aria-labelledby="preferencesTitle">
+<div class="sheetHandle" aria-hidden="true"></div>
+<div class="flex"><h2 id="preferencesTitle">Settings</h2><button class="cross" aria-label="Close settings" data-icon="close"></button></div>
+<h3>Character</h3>
+<div id="avatarList"></div>
+<div id="avatarStatus" role="status"></div>
+<h3>About</h3>
+<a id="authorProfile" href="https://github.com/tannerspaw" target="_blank" rel="noopener noreferrer" aria-label="Purrvana by @tannerspaw on GitHub (opens in browser)">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 7 0 0 1 16 0"/></svg>
+<span>Purrvana<small>@tannerspaw on GitHub</small></span>
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6m0-6L10 14m0-9H5v14h14v-5"/></svg>
+</a>
+</dialog>
+<aside id="breathUI" aria-label="Breathing guide">
+<button id="openGuide" class="glass cream" aria-expanded="false" aria-controls="setup"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M12 20Q2 19 2 9Q12 10 12 20Q22 19 22 9Q12 10 12 20ZM7 10Q8 6 12 3Q16 6 17 10"/></svg>Breathe</button>
+<dialog id="settings">
+<div class="sheetHandle" aria-hidden="true"></div><form id="setup" class="glass" hidden>
+<div class="flex"><h2 id="breathTitle">Breathe with Tanner</h2><button class="cross" id="dismiss" type="button" aria-label="Close guide" data-icon="close"></button></div>
+<p>Choose a breathing pattern in seconds.</p>
+<div id="patterns" aria-label="Breathing patterns in seconds">
+<button type="button" aria-pressed="true" aria-label="4 seconds in, 7 hold, 8 out">4 · 7 · 8</button>
+<button type="button" aria-pressed="false" aria-label="4 seconds in, 4 hold, 4 out">4 · 4 · 4</button>
+<button type="button" aria-pressed="false" aria-label="7 seconds in, 7 out without a hold">7 in · 7 out</button>
+<button type="button" aria-pressed="false">Custom</button></div>
+<div id="customGuide" hidden><div id="numbers" class="flex">
+<label>Inhale (s)<input type="number" min="1" max="120" value="4" required inputmode="numeric"></label>
+<label>Hold (s)<input type="number" min="0" max="120" value="0" required inputmode="numeric"></label>
+<label>Exhale (s)<input type="number" min="1" max="120" value="6" required inputmode="numeric"></label>
+</div><small>Set hold to 0 to skip it.</small></div>
+<div id="summary"></div>
+<label class="opt"><input id="cues" type="checkbox" checked>Bell at each transition</label>
+<label class="volume" id="bellLevelRow">Bell volume<input type="range" min="0" max="100" step="1" value="50" id="bellLevel" aria-label="Bell volume"><output for="bellLevel">50%</output></label><button id="startGuide" class="cream">Start breathing</button>
+</form></dialog>
+<div id="session" hidden>
+<button id="orb" aria-label="Pause breathing">
+<svg viewBox="-110 -110 220 220" aria-hidden="true">
+<defs>
+<radialGradient id="cloud"><stop stop-color="#27233e" stop-opacity=".85"/><stop offset=".58" stop-color="#393453" stop-opacity=".7"/><stop offset="1" stop-color="#34234a" stop-opacity=".18"/></radialGradient>
+<linearGradient id="silk" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#fff5c9" stop-opacity=".78"/><stop offset=".57" stop-color="#ffad90" stop-opacity=".26"/><stop offset="1" stop-color="#edbada" stop-opacity="0"/></linearGradient>
+<path id="petal" d="M0 -94 C-44 -67 -29 -27 0 -12 C29 -27 44 -67 0 -94Z" fill="url(#silk)" stroke="#fff4d5" stroke-opacity=".62" stroke-width=".8"/>
+</defs>
+<circle r="102" fill="url(#cloud)" stroke="#fff8df77"/>
+<g id="bloom"></g>
+<circle r="47" fill="#322841bb" stroke="#ffe0bf99"/>
+<circle id="progressGuide" r="102" transform="rotate(-90)" fill="none" stroke="#fff5cc" stroke-width="2.6" stroke-linecap="round" pathLength="1" stroke-dasharray="1"/>
+<circle id="guideDot" cy="-102" r="4" fill="#fff9db"/>
+</svg>
+<div id="phaseText"><div id="seconds"></div><div id="direction" aria-live="polite"></div></div></button>
+<div id="soundPanel" class="glass"><div id="sessionControls">
+<button id="muteGuide" aria-label="Guiding chimes" aria-pressed="true"><svg width="19" height="19" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linecap="round"><path d="M3 9H7L12 5V19L7 15H3Z"/><path class="waves" d="M16 8Q20 12 16 16M19 5Q26 12 19 19"/><path class="slash" d="M16 9L22 15M22 9L16 15"/></svg></button>
+<button id="tuneGuide">Timing</button><button id="endGuide">Stop</button></div><label class="volume" id="liveLevelRow">Bell<input type="range" min="0" max="100" step="1" value="50" id="liveLevel" aria-label="Bell volume"><output for="liveLevel">50%</output></label>
+</div>
+</div>
+</aside>
+<script src="./three.js"></script>
+<script src="./scene.js"></script>
+<script src="./tracks.js"></script>
+<script src="./audio.js"></script>
+<script src="./youtube.js"></script>
+<script src="./library.js"></script>
+<script src="./avatarLoader.js"></script>
+<script src="./avatars.js"></script>
+<script src="./guide.js"></script>
+<script>
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(console.warn)
+</script></body></html>

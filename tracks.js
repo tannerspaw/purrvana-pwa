@@ -1,0 +1,2 @@
+const tracks=[["local","Nervous System Regulation (999 Hz)","Malte Marten"],["ayf8m_niwNw", "Winds of Ancient Lands", "Eagle Feather and Aida Mendoza"], ["HRCfnvxpYP8", "Nervous System Regulation (999 Hz)", "Malte Marten"], ["A3uhsPEPfrk", "Internal Flight", "Estas Tonne"], ["roTqa0EaZM4", "The Song of the Butterfly", "Channeling medicine music"]]
+const $id=id=>document.getElementById(id),musicSlider=$id('musicLevel'),player=$id('playerBox'),choice=$id('trackChoice'),seek=$id('seekTrack'),dock=$id('dock'),transport=$id('toggleMusic'),msg=$id('audioNotice')
