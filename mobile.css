@@ -51,6 +51,8 @@ body:has(.active) header,body:has(#near[aria-pressed=true]) header{display:none}
 #phaseText{display:grid;place-content:center;color:white}
 #seconds{font:500 19cqw/1 system-ui}
 #direction{font-size:6.4cqw}
+#sessionTotal{position:absolute;top:74%;left:50%;transform:translateX(-50%);white-space:nowrap;padding:1.5cqw 4cqw;border-radius:20cqw;background:#10281fee;color:#fff;font:500 5.8cqw/1.2 system-ui;font-variant-numeric:tabular-nums}
+#elapsedTime{color:#bcffda}
 #soundPanel{position:fixed;bottom:calc(var(--base) + 10px);left:50%;transform:translateX(-50%);background:#fff5f7f5;width:min(92%,380px);padding:8px 15px 0;border-radius:30px;box-shadow:0 3px 16px #45213c26}
 #sessionControls button{background:var(--soft);flex:1}
 #sessionControls #endGuide{background:#ffd6ba}

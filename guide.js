@@ -102,8 +102,17 @@ if(!playing){pausedAt=clock();audio?.suspend();el('direction').textContent='Paus
 else{if(audio)audio.resume();else epoch+=clock()-pausedAt;previous='';schedule()}
 })
 const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)')
+const elapsedTime=el('elapsedTime')
+const twoDigits=n=>String(n).padStart(2,'0')
+let displayedSecond=-1
 function draw(){
 const elapsed=Math.max(0,clock()-epoch)
+const total=Math.floor(elapsed)
+if(total!==displayedSecond){
+ displayedSecond=total
+ const hours=Math.floor(total/3600)
+ elapsedTime.textContent=(hours?hours+':':'')+twoDigits(Math.floor(total/60)%60)+':'+twoDigits(total%60)
+}
 let position=elapsed%cycle
 let stage=stages[0]
 for(let s of stages){stage=s;if(position<s.len)break;position-=s.len}
