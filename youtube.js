@@ -64,11 +64,14 @@ const youtubeAudio=(()=>{
   mute.setAttribute('aria-pressed',String(muted))
   mute.setAttribute('aria-label',muted?'Unmute YouTube':'Mute YouTube')
  }
+ let resumeVideo=false
+ const isActive=state=>state===1||state===3 // Playing or buffering
  function syncPlayback(state){
   syncTime()
   videoPlaying=state===1
   syncScreen()
-  const active=state===1||state===3 // Playing or buffering
+  const active=isActive(state)
+  if(state===1||state===0||state===-1)resumeVideo=false
   for(const button of controls){
    button.disabled=!ready
    button.innerHTML=icon(active?'pause':'play')
@@ -84,16 +87,30 @@ const youtubeAudio=(()=>{
  }
  function togglePlayback(){
   if(!ready)return
+  resumeVideo=false
   try{
    const state=controller.getPlayerState()
-   if(state===1||state===3)controller.pauseVideo()
+   if(isActive(state))controller.pauseVideo()
    else controller.playVideo()
   }catch{playbackHint()}
  }
  for(const button of controls)button.onclick=togglePlayback
+ play.addEventListener('click',()=>{
+  if(!ready)return
+  try{
+   if(!playing){
+    resumeVideo=isActive(controller.getPlayerState())
+    if(resumeVideo)controller.pauseVideo()
+   }else if(resumeVideo){
+    resumeVideo=false
+    controller.playVideo()
+   }
+  }catch{resumeVideo=false;playbackHint()}
+ })
  const issue=$id('videoIssue'),reason=$id('videoReason')
  function loadIssue(message){
   if(!frame)return
+  resumeVideo=false
   videoPlaying=false
   syncScreen()
   clearTimeout(loadTimer)

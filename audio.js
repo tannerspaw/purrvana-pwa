@@ -155,16 +155,34 @@ let initialSrc,loadBundledTrack,releaseBundledTrack
 async function prepareLocal(row){
  if(row===tracks[0]&&!localSong.src)await loadBundledTrack()
 }
+let pendingPlay, resumeLocal=false
 async function playSong(){
+ resumeLocal=false
+ const request=pendingPlay={}
  msg.textContent=''
  try{
   const row=tracks[current]
   if(!localSong.src)await prepareLocal(row)
-  if(row===tracks[current]&&localSong.src)await localSong.play()
- }catch(e){if(e.name!=='AbortError')msg.textContent='Could not play the bundled track. Check your connection or browser audio support.'}
+  if(request===pendingPlay&&localSong.src)await localSong.play()
+ }catch(e){
+  if(request===pendingPlay&&e.name!=='AbortError')msg.textContent='Could not play the bundled track. Check your connection or browser audio support.'
+ }finally{
+  if(request===pendingPlay)pendingPlay=null
+ }
 }
 transport.onclick=()=>localSong.paused?playSong():localSong.pause()
+// The scene toggles playing first. Only resume music this control paused.
+play.addEventListener('click',()=>{
+ if(tracks[current][0]!=='local')return
+ if(!playing){
+  resumeLocal=!localSong.paused||!!pendingPlay
+  pendingPlay=null
+  localSong.pause()
+ }else if(resumeLocal)playSong()
+})
 function selectTrack(i,autoplay=true){
+ pendingPlay=null
+ resumeLocal=false
  localSong.pause()
  localSong.removeAttribute('src')
  localSong.load()
