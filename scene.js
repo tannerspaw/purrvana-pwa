@@ -456,7 +456,17 @@ const viewport = window.visualViewport
 let viewWidth, viewHeight, renderScale, pixelLimit=1.4, dirty=true
 function resize(){
  const w = Math.max(1, Math.floor(viewport?.width || document.documentElement.clientWidth))
- const h = Math.max(1, Math.floor(viewport?.height || document.documentElement.clientHeight))
+ let h = Math.max(1, Math.floor(viewport?.height || document.documentElement.clientHeight))
+ // Home Screen WebKit can subtract the status bar even with viewport-fit=cover.
+ // Keep the visual viewport for keyboard resizing, panning and zoom.
+ if(navigator.standalone && viewport?.scale===1 && viewport.offsetTop===0){
+  const root=document.documentElement
+  const fullHeight=Math.max(root.clientHeight,window.innerHeight)
+  if(fullHeight>h){
+   const inset=parseFloat(getComputedStyle(root).getPropertyValue('--safe-top'))
+   if(fullHeight-h<=inset+1)h=fullHeight
+  }
+ }
  const scale = Math.min(pixelLimit, devicePixelRatio, Math.sqrt(800000/(w*h)))
  const style = document.body.style
  style.transform = 'translate('+(viewport?.offsetLeft || 0)+'px,'+(viewport?.offsetTop || 0)+'px)'
@@ -513,5 +523,8 @@ home.onclick=()=>{setView(false);A=Math.round(A/tau)*tau+.08;E=.088;zoom(5.88/D)
 near.onclick=()=>{setView(true);E=.018;zoom(2.42/D)}
 play.onclick=()=>{playing=!playing;last=performance.now();dirty=true;updatePause()}
 canvas.addEventListener('webglcontextrestored',()=>{dirty=true})
-document.addEventListener('visibilitychange',()=>{last=performance.now();dirty=true})
+document.addEventListener('visibilitychange',()=>{
+ if(navigator.standalone&&!document.hidden)resize()
+ last=performance.now();dirty=true
+})
 

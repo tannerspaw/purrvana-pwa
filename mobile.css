@@ -1,7 +1,7 @@
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 :root{--ink:#38253a;--plum:#743f70;--soft:#efdeee;--paper:#fff5f7;--base:calc(82px + env(safe-area-inset-bottom));font:15px/1.4 system-ui,sans-serif;color:var(--ink)}
-html{overflow:hidden}
+html{overflow:hidden;--safe-top:env(safe-area-inset-top,0px)}
 /* A transformed body anchors fixed descendants to the visual viewport. */
 body{position:fixed;top:0;left:0;width:100%;height:100%;transform:translate(0,0);--vw:1vw;--vh:1vh;margin:0;overflow:hidden;background:#ffe4cf}
 canvas{display:block;touch-action:none}
@@ -69,7 +69,7 @@ select{font-size:14px;font-weight:450;text-overflow:ellipsis}
 .imports button{flex:1;padding:0 6px;gap:5px;font-size:15px}
 #linkForm,#audioNotice:not(:empty){margin-top:12px}
 
- body.landscape{--base:68px}body.landscape header{display:none}
+ body.landscape{--base:max(68px,calc(64px + env(safe-area-inset-bottom)))}body.landscape header{display:none}
  body.landscape #orb{width:min(calc(30 * var(--vw)),calc(49 * var(--vh)),calc(99 * var(--vh) - var(--base) - 112px));left:77%;top:var(--vh)}
  body.landscape #soundPanel{left:77%;width:44%;padding:4px 8px;bottom:var(--base)}
  body.landscape #sessionControls button{padding:0 5px}
