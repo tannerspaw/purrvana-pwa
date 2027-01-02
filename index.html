@@ -144,6 +144,14 @@ if('serviceWorker' in navigator){
 <h3>Character</h3>
 <div id="avatarList"></div>
 <div id="avatarStatus" role="status"></div>
+<h3>YouTube links</h3>
+<p id="linksDescription">Back up your custom links to a JSON file. Restore adds missing links and skips duplicates.</p>
+<div class="flex imports">
+ <button type="button" id="backupLinks">Backup</button>
+ <button type="button" id="restoreLinks">Restore</button>
+</div>
+<input hidden type="file" id="linksFile" accept=".json,application/json">
+<div id="linksStatus" role="status"></div>
 <h3>About</h3>
 <a id="authorProfile" href="https://github.com/tannerspaw" target="_blank" rel="noopener noreferrer" aria-label="Purrvana by @tannerspaw on GitHub (opens in browser)">
 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 7 0 0 1 16 0"/></svg>

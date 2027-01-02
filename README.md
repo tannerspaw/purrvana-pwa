@@ -18,6 +18,12 @@ Add a single self-contained `.glb` or `.vrm` per character directly inside `Char
 
 If characters are missing, visit `characters.json` at the published URL. It should show a JSON array with the model paths. Visible Liquid tags mean the host skipped Jekyll. A plain file server does not render the template.
 
+## Back up and restore YouTube links
+
+In **Settings → YouTube links**, choose **Backup** to download a JSON file with your custom links and any saved titles and channel names. Built-in tracks are excluded.
+
+Choose **Restore** to merge a backup from this PWA or [Purrvana](https://github.com/tannerspaw/purrvana) into the current browser library. Both apps use the `purrvana-youtube` version 1 format. Restore skips duplicate videos and keeps existing tracks. Invalid files and files larger than 5 MB leave the library unchanged.
+
 ## Offline use and updates
 
 Let the first online visit finish downloading the app. Open each desired character while online to cache it. Browsers can reclaim storage. The built-in track uses Ogg Opus and requires browser codec support. YouTube links need an internet connection. Saved links and character preferences stay in the browser.

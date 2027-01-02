@@ -19,7 +19,6 @@ function appendRecord(record,state){
  tracks.push(row)
  if(record.video)row[3].videoRecord=record
  addOption(row,tracks.length-1)
- renderMatches()
  return row
 }
 const libraryReady=(async()=>{
@@ -45,6 +44,7 @@ const libraryReady=(async()=>{
    }
   })
   rows.sort((a,b)=>a.added-b.added).forEach(row=>appendRecord(row,'Saved on device'))
+  renderMatches()
  }catch{
   libraryDB=null
   libraryNotice.textContent='Storage unavailable. New links will only last this session.'
@@ -75,14 +75,22 @@ function importRecord(record){
   row[3].state='Saving…'
   record.added=Date.now()
   saveRecord(record,row)
+  renderMatches()
  }
  return tracks.indexOf(row)
 }
+function youtubeId(url){
+ if(typeof url!=='string')return null
+ let u
+ try{u=new URL(url)}catch{return null}
+ const host=u.hostname.replace(/^(www\.|m\.|music\.)/,'')
+ const id=host==='youtu.be'?u.pathname.slice(1):host==='youtube.com'?(u.pathname==='/watch'?u.searchParams.get('v'):u.pathname.match(/^\/(?:shorts|embed|live)\/([^/]+)/)?.[1]):''
+ return /^https?:$/.test(u.protocol)&&id&&/^[-\w]{11}$/.test(id)?id:null
+}
 linkForm.onsubmit=async e=>{
  e.preventDefault()
- const u=new URL(videoUrl.value),host=u.hostname.replace(/^(www\.|m\.|music\.)/,'')
- const id=host==='youtu.be'?u.pathname.slice(1):host==='youtube.com'?(u.pathname==='/watch'?u.searchParams.get('v'):u.pathname.match(/^\/(?:shorts|embed|live)\/([^/]+)/)?.[1]):''
- if(!/^https?:$/.test(u.protocol)||!id||!/^[-\w]{11}$/.test(id)){msg.textContent='Enter a valid YouTube video link.';return}
+ const id=youtubeId(videoUrl.value)
+ if(!id){msg.textContent='Enter a valid YouTube video link.';return}
  await libraryReady
  libraryNotice.textContent=''
  const preset=tracks.slice(0,builtInCount).findIndex(t=>t[0]===id)
@@ -226,3 +234,84 @@ player.addEventListener('keydown',e=>{
  }
 })
 player.addEventListener('close',()=>{if(!searchPanel.hidden)setSearch(false)})
+
+// Back up only user-added videos, never audio blobs or bundled tracks.
+const backupButton=$id('backupLinks'),restoreButton=$id('restoreLinks')
+const linksFile=$id('linksFile'),linksStatus=$id('linksStatus')
+const backupLimit=5*1024*1024
+backupButton.onclick=async()=>{
+ await libraryReady
+ const links=[]
+ for(const row of tracks.slice(builtInCount)){
+  const info=row[3],record=info.videoRecord
+  if(!record||info.deleting)continue
+  const link={url:'https://www.youtube.com/watch?v='+record.video}
+  if(record.author){link.title=record.name;link.channel=record.author}
+  links.push(link)
+ }
+ if(!links.length){linksStatus.textContent='No custom YouTube links to back up yet.';return}
+ const json=JSON.stringify({format:'purrvana-youtube',version:1,links},null,2)
+ const blob=new Blob([json],{type:'application/json'})
+ if(blob.size>backupLimit){linksStatus.textContent='Backup exceeds the 5 MB limit.';return}
+ const a=document.createElement('a')
+ a.href=URL.createObjectURL(blob)
+ a.download='Purrvana-YouTube-'+new Date().toISOString().slice(0,10)+'.json'
+ document.body.append(a)
+ a.click()
+ a.remove()
+ setTimeout(()=>URL.revokeObjectURL(a.href),60000)
+ linksStatus.textContent='Download requested for '+links.length+(links.length===1?' link.':' links.')
+}
+restoreButton.onclick=()=>linksFile.click()
+function parseLinks(json){
+ const data=JSON.parse(json)
+ if(data?.format!=='purrvana-youtube'||data.version!==1||!Array.isArray(data.links))throw Error()
+ return data.links.map(link=>{
+  const video=youtubeId(link?.url)
+  if(!video)throw Error()
+  const record={key:'video:'+video,video,name:'Saved video'}
+  if(typeof link.title==='string'&&link.title.trim()&&typeof link.channel==='string'&&link.channel.trim()){
+   record.name=link.title.trim()
+   record.author=link.channel.trim()
+  }
+  return record
+ })
+}
+linksFile.onchange=async()=>{
+ const file=linksFile.files[0]
+ linksFile.value=''
+ if(!file)return
+ if(file.size>backupLimit){linksStatus.textContent='Choose a JSON backup of 5 MB or less.';return}
+ backupButton.disabled=restoreButton.disabled=true
+ linksStatus.textContent='Restoring links…'
+ try{
+  let records
+  try{records=parseLinks(await file.text())}
+  catch{linksStatus.textContent='Choose a valid Purrvana YouTube JSON backup. No links added.';return}
+  await libraryReady
+  if(!libraryDB){linksStatus.textContent='Device storage is unavailable. Try again later.';return}
+  const seen=new Set(tracks.map(row=>row[0]))
+  const additions=[]
+  const now=Date.now()
+  for(const record of records){
+   if(seen.has(record.video))continue
+   seen.add(record.video)
+   record.added=now+additions.length/records.length
+   additions.push(record)
+  }
+  if(additions.length){
+   // One transaction keeps the library unchanged if any write fails.
+   await transaction('readwrite',store=>{
+    let request
+    for(const record of additions)request=store.add(record)
+    return request
+   })
+   for(const record of additions)appendRecord(record,'Saved on device')
+   renderMatches()
+  }
+  const skipped=records.length-additions.length
+  linksStatus.textContent='Added '+additions.length+(additions.length===1?' link.':' links.')+
+   (skipped?' Skipped '+skipped+(skipped===1?' duplicate.':' duplicates.'):'')
+ }catch{linksStatus.textContent='Could not save links. Check device storage and try again.'}
+ finally{backupButton.disabled=restoreButton.disabled=false}
+}

@@ -208,6 +208,7 @@ body:has(dialog[open],#breathUI.active) #preferencesButton{display:none}
 body:has(#dock:not([hidden])) #preferencesButton{left:calc(16px + env(safe-area-inset-left));right:auto}
 body.landscape:has(#dock:not([hidden])) #preferencesButton{left:auto;right:16px}
 #preferences h3{color:var(--plum);font-size:15px;margin:20px 0 10px}
+#linksDescription{margin:0 0 10px;font-size:14px;line-height:1.45}
 #avatarList{display:grid;gap:4px;border-radius:22px;overflow:hidden}
 .avatarRow{background:#24342d;border-radius:6px;display:flex;align-items:center;padding:6px}
 .avatarRow:has([aria-pressed=true]){background:#304f3e}
@@ -217,7 +218,7 @@ body.landscape:has(#dock:not([hidden])) #preferencesButton{left:auto;right:16px}
 .avatarRow small{display:block;font-size:13px;color:#c3d3ca;font-weight:400}
 .avatarRow i{color:var(--on-green);background:var(--plum);border-radius:50% 50% 20% 50%;width:38px;height:38px;flex:none;font-size:18px;font-style:normal}
 .avatarRow [aria-pressed=true]:after{content:'✓';color:var(--plum);font-size:22px}
-#avatarStatus:not(:empty){margin-top:12px;color:#ffe0bc}
+#avatarStatus:not(:empty),#linksStatus:not(:empty){margin-top:12px;color:#ffe0bc}
 #preferences [disabled]{opacity:.6}
 #settings h2{overflow-wrap:anywhere}
 #authorProfile{display:flex;align-items:center;gap:16px;border-radius:22px;padding:15px 22px;background:#24342d;color:var(--ink);text-decoration:none;font-size:16px;font-weight:600;-webkit-tap-highlight-color:transparent}
