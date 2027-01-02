@@ -3,11 +3,16 @@
 <meta charset="utf-8">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#24342d">
 <title>Purrvana</title>
 <script>
+// Let iOS reserve its status bar and blend the page edge into the sunset.
+if(navigator.standalone){
+ const skyColor='#728498'
+ document.documentElement.classList.add('ios-standalone')
+ document.querySelector('meta[name="theme-color"]').content=skyColor
+ document.documentElement.style.setProperty('--ios-sky',skyColor)
+}
 if('serviceWorker' in navigator){
  const workers=navigator.serviceWorker
  let controlled=!!workers.controller, updating=false
