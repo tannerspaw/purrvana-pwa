@@ -5,6 +5,37 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#24342d">
 <title>Purrvana</title>
+<script>
+if('serviceWorker' in navigator){
+ const workers=navigator.serviceWorker
+ let controlled=!!workers.controller, updating=false
+ function applyUpdate(){
+  // Keep the current session and any open controls intact until the app is idle.
+  if(document.readyState!=='complete'||document.hidden||
+     document.querySelector('dialog[open],#session:not([hidden]),#dock:not([hidden])')||
+     !playing||pendingPlay||!localSong.paused||resumeLocal){
+   setTimeout(applyUpdate,2000)
+   return
+  }
+  location.reload()
+ }
+ workers.addEventListener('controllerchange',()=>{
+  if(!controlled){controlled=true;return} // First install already has the current page.
+  if(updating)return
+  updating=true
+  applyUpdate()
+ })
+ workers.register('./sw.js',{updateViaCache:'none'}).then(registration=>{
+  function check(){
+   if(!document.hidden&&navigator.onLine&&!registration.installing)
+    registration.update().catch(console.warn)
+  }
+  document.addEventListener('visibilitychange',check)
+  window.addEventListener('online',check)
+  setInterval(check,30*60*1000)
+ }).catch(console.warn)
+}
+</script>
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
 <link rel="icon" type="image/png" sizes="512x512" href="./icon-512.png">
@@ -166,6 +197,4 @@
 <script src="./avatarLoader.js"></script>
 <script src="./avatars.js"></script>
 <script src="./guide.js"></script>
-<script>
-if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(console.warn)
-</script></body></html>
+</body></html>

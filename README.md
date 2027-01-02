@@ -22,7 +22,7 @@ If characters are missing, visit `characters.json` at the published URL. It shou
 
 Let the first online visit finish downloading the app. Open each desired character while online to cache it. Browsers can reclaim storage. The built-in track uses Ogg Opus and requires browser codec support. YouTube links need an internet connection. Saved links and character preferences stay in the browser.
 
-For changes to app code or built-in assets, increment the version in `sw.js`, redeploy and close all app tabs before reopening.
+For changes to app code or built-in assets, increment the version in `sw.js` and redeploy. The app checks on launch, when brought back into view, on reconnect and every 30 minutes while visible. A new version reloads automatically when the app is idle. Opening Settings refreshes the character list independently.
 
 ## Credits
 

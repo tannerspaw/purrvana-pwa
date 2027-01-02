@@ -197,24 +197,30 @@ const avatars=(()=>{
  }
  button.onclick=()=>{
   closeSheet();render();prefs.show();button.setAttribute('aria-expanded','true');syncSheets()
+  discover().catch(()=>{}) // Keep the existing choices if the refresh fails.
  }
  prefs.querySelector('.cross').onclick=()=>prefs.close()
  prefs.onclose=()=>{button.setAttribute('aria-expanded','false');syncSheets()}
 
  render()
- async function discover(){
-  const res=await fetch('./characters.json')
+ async function discover(restore=false){
+  const res=await fetch('./characters.json',{cache:'no-cache'})
+  if(!res.ok)throw Error('Character list unavailable')
   const paths=await res.json()
-  items=paths.filter(p=>/^\/Characters\/[^/\\]+\.(glb|vrm)$/i.test(p)).map(p=>{
+  const next=paths.filter(p=>/^\/Characters\/[^/\\]+\.(glb|vrm)$/i.test(p)).map(p=>{
    const id=p.slice(12)
    return {id,name:id.slice(0,-4).trim()||'Guest',format:id.slice(-3).toUpperCase()}
   }).sort((a,b)=>a.name.localeCompare(b.name))
-  render()
+  if(next.length!==items.length||next.some((row,i)=>row.id!==items[i].id)){
+   items=next
+   render()
+  }
+  if(!restore)return
   let saved
   try{saved=localStorage.getItem(key)}catch{}
   const row=items.find(r=>r.id===saved)
   if(row)await select(row,true)
  }
- discover().catch(()=>{status.textContent='Character list unavailable. Tanner is ready.'})
+ discover(true).catch(()=>{status.textContent='Character list unavailable. Tanner is ready.'})
  return {root:()=>active?.root,tick:(...args)=>active?.tick(...args)}
 })()

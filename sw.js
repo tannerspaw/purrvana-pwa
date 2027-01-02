@@ -1,6 +1,6 @@
 // Bump this version for changes to the shell. Characters refresh independently.
 const prefix='purrvana:'+self.registration.scope+':'
-const version=prefix+'7'
+const version=prefix+'8'
 const url=path=>new URL(path,self.registration.scope).href
 const shell=['index.html','manifest.webmanifest','mobile.css','icon-192.png','icon-512.png',
  'apple-touch-icon.png','icon-maskable-432.png','sky.png','three.js','scene.js','tracks.js','audio.js','youtube.js',
@@ -8,8 +8,10 @@ const shell=['index.html','manifest.webmanifest','mobile.css','icon-192.png','ic
 self.addEventListener('install',event=>event.waitUntil((async()=>{
  const cache=await caches.open(version)
  await cache.addAll(shell.map(path=>new Request(path,{cache:'reload'})))
+ await self.skipWaiting()
  // A large optional download must not prevent offline breathing.
- await Promise.allSettled(['characters.json','loop.ogg'].map(path=>cache.add(url(path))))
+ await Promise.allSettled(['characters.json','loop.ogg'].map(path=>
+  cache.add(new Request(url(path),{cache:'reload',signal:AbortSignal.timeout(15000)}))))
 })()))
 self.addEventListener('activate',event=>event.waitUntil((async()=>{
  for(const name of await caches.keys())
